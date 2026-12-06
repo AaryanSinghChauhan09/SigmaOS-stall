@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# sigmaos-stall — stall/hang detector for SigmaOS.
+# PSI pressure, D-state processes, hung-task hints.
+# Inspired by `ps` D-state checks, systemd-oomd pressure metrics, and
+# ChromeOS stall watchdog concepts.
+#
+# Commands:
+#   sigmaos-stall              Full stall report
+#   sigmaos-stall pressure     PSI (pressure stall information) only
+#   sigmaos-stall procs        Processes in D-state or high steal
+#   sigmaos-stall io           Block-I/O pressure detail
+#   -h, --help                 Show this help
+#
+# Exit code: 0 ok (no stalls), 1 stalls detected, 2 psi unavailable.
+
+set -u
+PROG="sigmaos-stall"
+PSI="${SIGMAOS_PSI:-/proc/pressure}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG [command]
+
+  (none)     Full report: PSI + D-state procs + IO pressure
+  pressure   Pressure Stall Information (cpu/io/memory some+full)
+  procs      Processes stuck in D-state (uninterruptible sleep)
+  io         Block-I/O pressure detail
+  -h, --help Show this help
+
+Exit 1 if stalls are detected (useful in scripts/monitoring).
+EOF
+}
+
+psi_line() { # file -> "some avg10=.. avg60=.. avg300=.. total=.."
+    local f="$1"
+    [[ -f "$f" ]] && awk '{for(i=1;i<=NF;i++) if($i ~ /^avg10=/) {split($i,a,"="); printf "%.2f ", a[2]}}' "$f"
+}
+
+cmd_pressure() {
+    [[ -d "$PSI" ]] || { echo "$PROG: PSI not available ($PSI missing)"; return 2; }
+    echo "== Pressure Stall Information =="
+    for r in cpu io memory; do
+        printf '  %-7s some: %s\n' "$r" "$(psi_line "$PSI/$r" | head -1)"
+        printf '  %-7s full: %s\n' "$r" "$(psi_line "$PSI/$r" | head -1)"
+    done
+    echo
+    for r in cpu io memory; do
+        [[ -f "$PSI/$r" ]] && { echo "-- $r"; cat "$PSI/$r"; }
+    done
+}
+
+cmd_procs() {
+    echo "== D-state (uninterruptible) processes =="
+    local found=0
+    for p in /proc/[0-9]*/stat; do
+        local state comm
+        read -r _ comm state _ < "$p" 2>/dev/null || continue
+        if [[ "$state" == "D" ]]; then
+            local pid="${p#/proc/}"; pid="${pid%/stat}"
+            printf '  pid=%-7s %s\n' "$pid" "$comm"
+            found=1
+        fi
+    done
+    [[ $found -eq 0 ]] && echo "  (none)"
+    echo
+    echo "== High steal-time candidates =="
+    ps -eo pid,comm,%cpu,stat --sort=-%cpu 2>/dev/null | awk '$4 ~ /D/ || $3 > 90' | head -10
+}
+
+cmd_io() {
+    [[ -f "$PSI/io" ]] || { echo "$PROG: PSI io not available"; return 2; }
+    cat "$PSI/io"
+    echo
+    echo "== Top IO consumers (if iotop available) =="
+    command -v iotop >/dev/null && iotop -bo -n1 2>/dev/null | head -10 || \
+        echo "  (install iotop for per-process IO)"
+}
+
+report() {
+    local stalls=0
+    cmd_pressure || stalls=1
+    echo
+    cmd_procs
+    echo
+    cmd_io || true
+    # crude stall verdict: any 'full' avg10 > 5 or D-state procs
+    if [[ -f "$PSI/io" ]]; then
+        local iofull
+        iofull=$(awk '/^full/{for(i=1;i<=NF;i++) if($i~/^avg10=/){split($i,a,"="); print a[2]}}' "$PSI/io")
+        awk "BEGIN{exit !($iofull > 5)}" && stalls=1
+    fi
+    [[ $stalls -eq 0 ]] && echo && echo "No stalls detected." || { echo; echo "STALLS DETECTED"; return 1; }
+}
+
+case "${1:-report}" in
+    ""|report)  report ;;
+    pressure)   cmd_pressure ;;
+    procs)      cmd_procs ;;
+    io)         cmd_io ;;
+    -h|--help|help) usage; exit 0 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
