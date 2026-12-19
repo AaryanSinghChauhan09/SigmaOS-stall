@@ -1,6 +1,6 @@
 ---
 name: sigmaos-stall-maintenance
-description: Maintain SigmaOS-stall (sigmaos): Stall/hang detector — PSI pressure, D-state processes, IO pressure.
+description: "Maintain SigmaOS-stall (sigmaos): Stall/hang detector — PSI pressure, D-state processes, IO pressure."
 ---
 
 # SigmaOS-stall Maintenance & Parity Skill
