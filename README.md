@@ -26,6 +26,17 @@ Exit 1 if stalls are detected (useful in scripts/monitoring).
 
 bash -n clean; procs verified (no D-state)
 
+## Quick start
+
+```sh
+./sigmaos-stall --help
+```
+
+## What's next
+
+- Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## Build & Test
 
 ```sh
