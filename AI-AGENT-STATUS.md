@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-stall
 - **Description:** Stall/hang detector — PSI pressure, D-state processes, IO pressure.
-- **Implementation:** Shell tool(s): sigmaos-stall
+- **Implementation:** shell tool(s): `sigmaos-stall`
 - **Language:** shell · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
 - **Last commit:** docs: sync AGENTS.md skills and add missing wiki Home.md (2026-12-20)
