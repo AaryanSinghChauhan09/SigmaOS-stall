@@ -1,6 +1,11 @@
 # Changelog
 
-## [0.1.0] - 2026-12-06
+## Unreleased
 
 ### Added
-- Initial SigmaOS cron component
+
+- initial stall component (2026-12-06, `03eb478`)
+
+### Changed
+
+- sigmaos-stall: add json/--json output; fix full-vs-some PSI display bug (2026-12-07, `b344769`)
