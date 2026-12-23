@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "sigmaos-stall"
+name = "SigmaOS-stall"
 kind = "system_tool"
 version = "0.1.0"
 format = "bash"
