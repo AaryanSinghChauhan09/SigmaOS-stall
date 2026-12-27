@@ -2,7 +2,7 @@
 
 - **Description:** Stall/hang detector — PSI pressure, D-state processes, IO pressure.
 - **Kind:** system_tool
-- **Language:** Shell · **Maturity:** Stable
+- **Language:** shell · **Maturity:** Stable
 - **Implementation:** shell tool(s): `sigmaos-stall`
 - **Tests:** `tests/` present
 - **Provides:** `system_monitoring`
