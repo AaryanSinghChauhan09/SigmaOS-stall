@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: Stall/hang detector — PSI pressure, D-state processes, IO pressure.
- Stall/hang detector — PSI pressure, D-state processes, IO pressure.
+ SigmaOS component: Stall/hang detector — PSI pressure, D-state processes, IO pressure.
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
