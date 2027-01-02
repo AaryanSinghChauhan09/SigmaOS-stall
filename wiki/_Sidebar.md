@@ -1,6 +1,7 @@
 ## SigmaOS-stall
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-stall — Development Plan
 - [stall_Wiki](stall_Wiki.md) — SigmaOS-stall Component Wiki
 
 ## Fleet
